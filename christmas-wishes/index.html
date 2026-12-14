@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giáng Sinh An Lành ♥</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Great+Vibes&family=Lora:ital,wght@0,500;0,600;1,500;1,600&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Quicksand:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Tuyết rơi toàn màn hình -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Dây đèn Giáng sinh nhấp nháy phía trên -->
+  <div class="fairy-lights" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <!-- Thanh điều khiển nhạc nền (hiện ngay từ lúc mới vào trang) -->
+  <div class="music-bar">
+    <button id="music-toggle" class="music-pill" type="button" aria-label="Bật hoặc tắt nhạc">
+      <span class="music-disc" aria-hidden="true">♫</span>
+      <span class="music-info">
+        <strong id="music-title">All I Want for Christmas Is You</strong>
+        <small id="music-status">Mariah Carey • Đang chuẩn bị phát</small>
+      </span>
+    </button>
+  </div>
+
+  <audio id="bg-audio" autoplay loop preload="auto">
+    <source src="assets/audio/all-i-want-for-christmas-is-you.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- Màn phủ tối dần rồi sáng dần khi chuyển cảnh -->
+  <div id="blackout-curtain" class="blackout-curtain" aria-hidden="true"></div>
+
+  <!-- MÀN HÌNH 0: INTRO LED GIÁNG SINH (GIỐNG VIDEO) -->
+  <section id="led-intro" class="led-intro" aria-label="Hoạt ảnh Giáng sinh LED">
+    <canvas id="led-canvas"></canvas>
+    <div class="led-intro-controls">
+      <button id="led-continue-btn" class="xmas-btn led-continue-btn" type="button">
+        Vào Mở Thư Giáng Sinh ❄
+      </button>
+    </div>
+  </section>
+
+  <!-- MÀN HÌNH 1: LÁ THƯ + NHẬP MẬT KHẨU -->
+  <section id="lock-screen" class="lock-screen hidden" aria-label="Màn hình khóa Giáng sinh">
+    <div class="lock-showcase">
+      <!-- Phong thư hiện sẵn ngay từ trang đầu -->
+      <div id="envelope-stage" class="envelope-stage">
+        <div id="xmas-envelope" class="xmas-envelope" role="button" tabindex="0" aria-label="Phong thư Giáng Sinh">
+          <div class="env-back"></div>
+          <div class="flying-photos" id="flying-photos"></div>
+          <div class="env-letter-sheet">
+            <span class="env-sheet-icon">🎄</span>
+            <strong>Merry Christmas, My Baby!</strong>
+            <p>Mãi yêu bảo bối cụa anh ♥</p>
+          </div>
+          <div class="env-front">
+            <div class="env-bottom"></div>
+          </div>
+          <div class="env-flap"></div>
+          <div class="env-seal">♥</div>
+        </div>
+        <p id="envelope-status" class="envelope-status hidden">
+          Đang mở thư... những kỷ niệm đang bay ra nè ♥
+        </p>
+      </div>
+
+      <!-- Khung nhập mật khẩu nằm ngay dưới lá thư -->
+      <div class="lock-card" id="lock-card">
+        <p class="lock-badge">Merry Christmas</p>
+        <h1 class="lock-title">Nhập Mật Khẩu Để Mở Thư</h1>
+        <p class="lock-desc">
+          Có ảnh kỷ niệm và lời chúc Giáng Sinh bên trong dành riêng cho <span data-recipient>Em</span> nè.
+        </p>
+
+        <form id="password-form" class="password-form" autocomplete="off">
+          <div class="input-group">
+            <input
+              id="password-input"
+              type="password"
+              placeholder="Nhập mật khẩu..."
+              aria-label="Mật khẩu mở trang web"
+              required
+            />
+            <button
+              id="toggle-password"
+              type="button"
+              class="eye-btn"
+              aria-label="Hiện hoặc ẩn mật khẩu"
+              title="Hiện/ẩn mật khẩu"
+            >
+              👁
+            </button>
+          </div>
+          <button type="submit" class="xmas-btn">Mở Thư Giáng Sinh ❄</button>
+        </form>
+
+        <p id="password-error" class="password-error" role="alert" aria-live="polite"></p>
+        <p class="lock-hint">Gợi ý: viết liền không dấu nhé ♥</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MÀN HÌNH 2: TRANG GIÁNG SINH CHÍNH (CHIA THÀNH 3 TRANG RIÊNG) -->
+  <main id="main-stage" class="main-stage hidden">
+    <!-- Thanh chuyển nhanh giữa các phần -->
+    <nav class="page-stepper" aria-label="Các phần của món quà">
+      <button class="step-pill active" type="button" data-go-page="letter">1. Bức Thư</button>
+      <button class="step-pill" type="button" data-go-page="memories">2. Kỷ Niệm</button>
+      <button class="step-pill" type="button" data-go-page="finale">3. Mảnh Ghép Cuối</button>
+    </nav>
+
+    <!-- TRANG 1: BỨC THƯ TRUNG TÂM + ẢNH ĐÔI HAI BÊN -->
+    <section id="page-letter" class="story-page christmas-showcase" data-page="letter" aria-label="Trang bức thư Giáng sinh">
+      <div class="surround-grid">
+        <!-- Cột / Cụm ảnh đôi bên trái -->
+        <div class="polaroid-ring polaroid-left" id="polaroid-left"></div>
+
+        <!-- Thiệp Giáng sinh ở trung tâm -->
+        <article class="center-card">
+          <div class="card-top-decor" aria-hidden="true">
+            <span class="star-glow">★</span>
+            <div class="mini-tree">
+              <span class="tree-tier t1"></span>
+              <span class="tree-tier t2"></span>
+              <span class="tree-tier t3"></span>
+              <span class="tree-trunk"></span>
+            </div>
+          </div>
+
+          <p class="hero-kicker">Merry Christmas &amp; Happy Holidays</p>
+          <h1 class="hero-title">Merry Christmas, <span data-recipient>My</span> Baby!</h1>
+          <p class="hero-subtitle" id="couple-days"></p>
+
+          <div class="letter-box" id="letter-box"></div>
+
+          <div class="letter-sign">
+            <span>Thương <span data-recipient>Em</span> thật nhiều,</span>
+            <strong class="sign-script" data-sender>Ken</strong>
+          </div>
+
+          <div class="center-actions">
+            <button id="snow-burst-btn" type="button" class="ghost-btn">
+              Thả Thêm Tuyết ❄
+            </button>
+            <button type="button" class="xmas-btn" data-go-page="memories">
+              Tiếp Tục: Khoảnh Khắc Của Tụi Mình →
+            </button>
+          </div>
+        </article>
+
+        <!-- Cột / Cụm ảnh đôi bên phải -->
+        <div class="polaroid-ring polaroid-right" id="polaroid-right"></div>
+      </div>
+    </section>
+
+    <!-- TRANG 2: NHỮNG KHOẢNH KHẮC CỦA TỤI MÌNH -->
+    <section id="page-memories" class="story-page hidden" data-page="memories" aria-label="Trang khoảnh khắc kỷ niệm">
+      <div class="memories-page-card">
+        <span class="finale-badge">♥ Trang 2 • Kỷ Niệm Đôi ♥</span>
+        <h2 class="ring-heading">Những Khoảnh Khắc Của Tụi Mình Xung Quanh Đây ♥</h2>
+        <p class="memories-subtitle">Chạm vào từng tấm ảnh để xem phóng to nhé</p>
+        <div class="polaroid-ring polaroid-bottom" id="polaroid-bottom"></div>
+
+        <div class="page-nav-actions">
+          <button type="button" class="ghost-btn" data-go-page="letter">
+            ← Quay lại Bức Thư
+          </button>
+          <button type="button" class="xmas-btn" data-go-page="finale">
+            Tiếp Tục: 2 Mảnh Ghép Cuối →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRANG 3: 2 TẤM ẢNH RIÊNG QUAN TRỌNG -->
+    <section id="page-finale" class="story-page hidden" data-page="finale" aria-label="Trang hai tấm ảnh quan trọng cuối cùng">
+      <div id="important-finale" class="important-finale">
+        <div class="finale-header">
+          <span class="finale-badge">✦ Finale • Hai Tấm Ảnh Quan Trọng Nhất ✦</span>
+          <h2>Hai Mảnh Ghép Của Mùa Đông Năm Nay</h2>
+          <p>
+            Dù trời có lạnh đến đâu, chỉ cần nhìn thấy nhau trong chiếc áo đỏ Giáng sinh và chiếc khăn ấm này là đủ thấy bình yên rồi.
+          </p>
+        </div>
+
+        <div class="finale-cards" id="finale-cards"></div>
+
+        <div class="page-nav-actions">
+          <button type="button" class="ghost-btn" data-go-page="memories">
+            ← Quay lại Kỷ Niệm
+          </button>
+          <button id="snow-burst-finale-btn" type="button" class="ghost-btn">
+            Thả Thêm Tuyết ❄
+          </button>
+          <button type="button" class="xmas-btn" data-go-page="letter">
+            Đọc Lại Từ Bức Thư ↺
+          </button>
+        </div>
+
+        <footer class="finale-footer">
+          <p class="closing-wish" id="closing-wish"></p>
+          <p class="copyright-note">Made for Diệu Hiền</p>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <!-- LIGHTBOX XEM ẢNH PHÓNG TO -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to">
+    <button id="lightbox-close" class="lb-close" type="button" aria-label="Đóng ảnh">✕</button>
+    <button id="lightbox-prev" class="lb-nav lb-prev" type="button" aria-label="Ảnh trước">‹</button>
+    <figure class="lb-figure">
+      <img id="lightbox-img" src="" alt="" />
+      <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+    <button id="lightbox-next" class="lb-nav lb-next" type="button" aria-label="Ảnh tiếp theo">›</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
